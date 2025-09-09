@@ -1,0 +1,164 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Anywhere Door — Doraemon Style</title>
+<style>
+:root { --pink: #ff78b6; }
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#071126,#0b1530);color:#fff}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:18px}
+.hidden{display:none}
+.mascot{width:220px;height:220px;border-radius:18px;background:linear-gradient(135deg,#ffdede,#ffd0f0);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.5);margin-bottom:18px}
+.mascot img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+h1{font-size:28px;margin:0 0 12px}
+.btn{background:var(--pink);border:none;padding:12px 20px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(255,120,182,.18)}
+.inputRow{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+#searchInput{padding:10px 12px;border-radius:10px;border:none;min-width:240px}
+#doorVideo{width:70vw;max-width:1000px;border-radius:12px;box-shadow:0 16px 60px rgba(0,0,0,.6)}
+#panoramaScreen iframe{width:100vw;height:100vh;border:none}
+.topbar{position:absolute;top:14px;left:14px;display:flex;gap:8px;z-index:10}
+.smallBtn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.06);color:#fff;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sample{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="intro" class="screen">
+  <div class="mascot">
+    <img src="doremon.png" alt="Doraemon">
+  </div>
+  <h1>Explore the world — Ready?</h1>
+  <button id="readyBtn" class="btn">I'm Ready!</button>
+</div>
+
+<div id="selector" class="screen hidden">
+  <div style="text-align:center;margin-bottom:14px">
+    <h2>Where would you like to go?</h2>
+    <div style="font-size:13px;opacity:0.9">Type a place or pick a sample</div>
+  </div>
+
+  <div class="inputRow">
+    <input id="searchInput" placeholder="e.g. Taj Mahal" />
+    <button id="confirmBtn" class="btn">Confirm</button>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="sample" data-place="Namsang Tower SK">Namsang Tower SK</button>
+    <button class="sample" data-place="Taj Mahal">Taj Mahal</button>
+    <button class="sample" data-place="China">China</button>
+    <button class="sample" data-place="Singapore">Singapore</button>
+    <button class="sample" data-place="Twin Tower">Twin Tower</button>
+    <button class="sample" data-place="Angkor Wat">Angkor Wat</button>
+    <button class="sample" data-place="Burj Khalifa">Burj Khalifa</button>
+    <button class="sample" data-place="Eiffel Tower">Eiffel Tower</button>
+    <button class="sample" data-place="Statue of Liberty">Statue of Liberty</button>
+    <button class="sample" data-place="Golden Gate Bridge">Golden Gate Bridge</button>
+    <button class="sample" data-place="Sydney Opera House">Sydney Opera House</button>
+    <button class="sample" data-place="Nerima City">Nerima City</button>
+  </div>
+
+  <div>
+    <button id="backFromSelector" class="smallBtn">Back</button>
+  </div>
+</div>
+
+<div id="doorScreen" class="screen hidden">
+  <video id="doorVideo" playsinline muted>
+    <source src="door.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+</div>
+
+<div id="panoramaScreen" class="hidden">
+  <div class="topbar">
+    <button id="backToSelector" class="smallBtn">← Back</button>
+    <button id="replayDoor" class="smallBtn">Replay Door</button>
+  </div>
+  <div id="panoramaContainer"></div>
+</div>
+
+<script>
+const intro = document.getElementById('intro');
+const selector = document.getElementById('selector');
+const doorScreen = document.getElementById('doorScreen');
+const doorVideo = document.getElementById('doorVideo');
+const panoramaScreen = document.getElementById('panoramaScreen');
+const panoramaContainer = document.getElementById('panoramaContainer');
+const searchInput = document.getElementById('searchInput');
+
+intro.querySelector('#readyBtn').onclick = () => {
+  intro.classList.add('hidden');
+  selector.classList.remove('hidden');
+};
+
+document.getElementById('backFromSelector').onclick = () => {
+  selector.classList.add('hidden');
+  intro.classList.remove('hidden');
+};
+
+document.getElementById('backToSelector').onclick = () => {
+  panoramaScreen.classList.add('hidden');
+  selector.classList.remove('hidden');
+  panoramaContainer.innerHTML = '';
+};
+
+document.getElementById('replayDoor').onclick = () => {
+  panoramaScreen.classList.add('hidden');
+  doorScreen.classList.remove('hidden');
+  doorVideo.currentTime = 0;
+  doorVideo.play();
+  doorVideo.onended = () => {
+    panoramaScreen.classList.remove('hidden');
+    panoramaContainer.innerHTML = currentIframe;
+  };
+};
+
+// Mapping places to iframes
+const iframeMap = {
+  "Namsang Tower SK": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757090795170!6m8!1m7!1sYJ5INu7WRy0rQ1XhM2q0Kw!2m2!1d37.55468711546481!2d126.9833830854143!3f232.3419226214301!4f0!5f0.7820865974627469" allowfullscreen="" loading="lazy"></iframe>',
+  "Taj Mahal": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757091209424!6m8!1m7!1s-NpUy6jrS-MrIu0odO0K1w!2m2!1d27.17235250333568!2d78.04224804827234!3f0!4f0!5f0.4000000000000002" allowfullscreen="" loading="lazy"></iframe>',
+  "China": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757091661121!6m8!1m7!1sCAoSHENJQUJJaEFzUXJxbFIxQWhLb1lnNktfOUt5LW0.!2m2!1d40.43220682702518!2d116.564084063313!3f340.67297025136816!4f-14.521830395473572!5f0.7820865974627469" allowfullscreen="" loading="lazy"></iframe>',
+  "Singapore": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757091906839!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJRHFxOEszemdF!2m2!1d1.287370474603151!2d103.8542042594239!3f110.31842309964681!4f0!5f0.7820865974627469" allowfullscreen="" loading="lazy"></iframe>',
+  "Twin Tower": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757092052555!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJQ0VqYm50REE.!2m2!1d3.158068005062507!2d101.7126329606251!3f133.96224326158023!4f30.42533492046286!5f0.4000000000000002" allowfullscreen="" loading="lazy"></iframe>',
+  "Angkor Wat": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757092242339!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJREVrTld5WlE.!2m2!1d13.41277329303178!2d103.8670485710081!3f53.95357853220779!4f6.069044152615632!5f0.7820865974627469" allowfullscreen="" loading="lazy"></iframe>',
+  "Burj Khalifa": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757093371729!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJQzQ1X1RoYUE.!2m2!1d25.19719697699969!2d55.27437637712276!3f155.16476310774345!4f-49.41930008089321!5f0.7820865974627469" allowfullscreen="" loading="lazy"></iframe>',
+  "Eiffel Tower": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757093676039!6m8!1m7!1sUpgtv_kZTaCCsp-CWGuQ4g!2m2!1d48.85838817285503!2d2.294599879011426!3f117.22154446170155!4f3.630048102317801!5f0.4000000000000002" allowfullscreen="" loading="lazy"></iframe>',
+  "Statue of Liberty": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757093758016!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDR5dFR3RGc.!2m2!1d40.6890335065227!2d-74.04436487864983!3f303.50982764111814!4f35.685738622827984!5f0.7820865974627469" allowfullscreen="" loading="lazy"></iframe>',
+  "Golden Gate Bridge": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757093903045!6m8!1m7!1srAlOZjHYUEd9as9RN1RAwg!2m2!1d37.81026427434631!2d-122.4774787633383!3f339.3407619450212!4f-6.667855547620206!5f0.7820865974627469" allowfullscreen="" loading="lazy"></iframe>',
+  "Sydney Opera House": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757093988470!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJQzZ0cFRmbGdF!2m2!1d-33.85687038020972!2d151.2152778262291!3f317.79785730556284!4f18.385684788360805!5f0.4000000000000002" allowfullscreen="" loading="lazy"></iframe>',
+  "Nerima City": '<iframe src="https://www.google.com/maps/embed?pb=!4v1757094660049!6m8!1m7!1skSShGGKM2_pLA4SjMDz-7w!2m2!1d35.73877512666441!2d139.6742001284416!3f145.95714261638784!4f5.490465901735689!5f0.7820865974627469" allowfullscreen="" loading="lazy"></iframe>'
+};
+
+let currentIframe = '';
+
+// Sample buttons
+document.querySelectorAll('.sample').forEach(btn => {
+  btn.onclick = () => {
+    searchInput.value = btn.dataset.place;
+    currentIframe = iframeMap[btn.dataset.place];
+  };
+});
+
+// Confirm button
+document.getElementById('confirmBtn').onclick = () => {
+  let place = searchInput.value.trim();
+  if(!place || !iframeMap[place]){
+    alert('Please select or type a valid place from the list!');
+    return;
+  }
+  currentIframe = iframeMap[place];
+  selector.classList.add('hidden');
+  doorScreen.classList.remove('hidden');
+  doorVideo.currentTime = 0;
+  doorVideo.play();
+  doorVideo.onended = () => {
+    doorScreen.classList.add('hidden');
+    panoramaScreen.classList.remove('hidden');
+    panoramaContainer.innerHTML = currentIframe;
+  };
+};
+</script>
+
+</body>
+</html> 
